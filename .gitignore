@@ -1,0 +1,59 @@
+# Client dependencies
+client/node_modules/
+client/dist/
+client/dist-ssr/
+client/.vite/
+
+# Logs
+client/*.log
+client/npm-debug.log*
+client/yarn-debug.log*
+client/yarn-error.log*
+client/pnpm-debug.log*
+client/lerna-debug.log*
+
+# Editor directories and files
+client/.vscode/*
+!client/.vscode/extensions.json
+client/.idea
+client/.DS_Store
+client/*.suo
+client/*.ntvs*
+client/*.njsproj
+client/*.sln
+client/*.sw?
+
+# Environment files
+client/.env
+client/.env.local
+client/.env.*.local
+
+# Test coverage
+client/coverage/
+
+# Build artifacts
+client/build/
+
+# Server dependencies
+server/node_modules/
+server/dist/
+
+# Server logs
+server/*.log
+server/npm-debug.log*
+server/yarn-debug.log*
+server/yarn-error.log*
+server/pnpm-debug.log*
+server/lerna-debug.log*
+
+# Server environment files
+server/.env
+server/.env.local
+server/.env.*.local
+
+# Server test coverage
+server/coverage/
+
+# Server build artifacts
+server/build/
+.idea
