@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Режим таблицы
+enum GameMode {
+  /// Классика: числа по возрастанию
+  CLASSIC
+  /// Обратный порядок: числа по убыванию
+  REVERSE
+  /// Красно-чёрная таблица Горбова-Шульте: чёрные вверх, красные вниз, попеременно
+  GORBOV
+  /// Буквенная таблица
+  LETTERS
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  FINISHED
+  ABANDONED
+}
+
+/// Анонимный пользователь, опознаётся по httpOnly-cookie
+model User {
+  id          String   @id @default(uuid())
+  displayName String?  @db.VarChar(32)
+  createdAt   DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  sessions GameSession[]
+
+  @@index([lastSeenAt])
+}
+
+/// Одна сыгранная (или начатая) таблица
+model GameSession {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  mode GameMode
+  size Int
+
+  /// Сгенерированная сервером сетка: [{ id, value, group }]
+  cells Json
+  /// Правильный порядок обхода — массив id ячеек
+  sequence Json
+  /// Игра с фиксацией взгляда в центре
+  fixation Boolean @default(false)
+
+  status     SessionStatus @default(IN_PROGRESS)
+  startedAt  DateTime      @default(now())
+  finishedAt DateTime?
+
+  /// Время прохождения по замерам клиента, мс
+  durationMs Int?
+  /// Время между стартом и финишем по часам сервера, мс — страховка от накруток
+  serverDurationMs Int?
+
+  correctTaps Int   @default(0)
+  wrongTaps   Int   @default(0)
+  /// Доля верных нажатий, 0..1
+  accuracy    Float?
+
+  avgReactionMs   Int?
+  bestReactionMs  Int?
+  worstReactionMs Int?
+
+  taps Tap[]
+
+  @@index([userId, startedAt(sort: Desc)])
+  @@index([userId, status, mode, size])
+  @@index([mode, size, durationMs])
+}
+
+/// Отдельное нажатие внутри сессии — из них строится разбор прохождения
+model Tap {
+  id        Int         @id @default(autoincrement())
+  sessionId String
+  session   GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  /// Порядковый номер шага (какой по счёту элемент искали), начиная с 1
+  step Int
+  /// Что нужно было нажать
+  target String
+  /// Что нажали на самом деле
+  value String
+  correct Boolean
+  /// Миллисекунды от старта таблицы
+  atMs Int
+  /// Миллисекунды с предыдущего верного нажатия
+  reactionMs Int
+
+  @@index([sessionId, atMs])
+}
