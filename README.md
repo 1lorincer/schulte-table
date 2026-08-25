@@ -97,9 +97,14 @@ API собран одной serverless-функцией на том же дом�
 `httpOnly`-cookie работает без `sameSite=none` и CORS не участвует.
 
 ```
-api/[...path].js   точка входа Vercel: реэкспорт server/dist/serverless.js
-vercel.json        сборка обеих частей и откат на index.html для vue-router
+api/server.js   точка входа Vercel: реэкспорт server/dist/serverless.js
+vercel.json     сборка обеих частей и маршруты: /api/** на функцию,
+                остальное — на index.html для history-режима vue-router
 ```
+
+Маршрут `/api/**` задан правилом в `vercel.json` явно: catch-all по имени файла
+(`api/[...path].js`) на Vercel ловил только один сегмент пути, и всё вида
+`/api/games/catalog` отбрасывалось с NOT_FOUND, не дойдя до функции.
 
 ### 1. Neon
 
