@@ -1,10 +1,15 @@
 generator client {
   provider = "prisma-client-js"
+  // rhel-openssl-3.0.x — рантайм функций Vercel; native нужен для локальной разработки
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
   provider = "postgresql"
+  // Пул Neon: выдерживает всплеск холодных функций
   url      = env("DATABASE_URL")
+  // Прямое подключение — миграции через пул не идут
+  directUrl = env("DIRECT_URL")
 }
 
 /// Режим таблицы

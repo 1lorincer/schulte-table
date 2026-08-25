@@ -57,3 +57,5 @@ server/coverage/
 # Server build artifacts
 server/build/
 .idea
+# Vercel CLI
+.vercel/
