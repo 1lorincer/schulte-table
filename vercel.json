@@ -4,12 +4,16 @@
   "buildCommand": "npm --prefix server run vercel-build && npm --prefix client run build",
   "outputDirectory": "client/dist",
   "functions": {
-    "api/[...path].js": {
+    "api/server.js": {
       "maxDuration": 15,
       "includeFiles": "server/node_modules/.prisma/client/**"
     }
   },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/server"
+    },
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
